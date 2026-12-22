@@ -1,0 +1,13 @@
+name: README island
+description: A small 3D island for your profile README that visitors build on.
+author: Wajahat Baig
+branding:
+  icon: home
+  color: green
+inputs:
+  token:
+    description: Needs contents and issues write access.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: src/main.js

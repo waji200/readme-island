@@ -1,0 +1,21 @@
+{
+  "name": "readme-island",
+  "version": "0.1.0",
+  "description": "A small 3D island for your GitHub profile that visitors build on.",
+  "type": "module",
+  "bin": { "readme-island": "src/cli.js" },
+  "exports": { ".": "./src/render.js", "./package.json": "./package.json" },
+  "files": ["src", "action.yml", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "keywords": ["github-profile", "profile-readme", "github-action", "isometric", "svg", "3d"],
+  "author": "Wajahat Baig (https://github.com/waji200)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/waji200/readme-island.git" },
+  "bugs": "https://github.com/waji200/readme-island/issues",
+  "homepage": "https://github.com/waji200/readme-island#readme",
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }
+}
