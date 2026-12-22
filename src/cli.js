@@ -33,7 +33,7 @@ jobs:
     if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'island')
     runs-on: ubuntu-latest
     steps:
-      - uses: waji200/readme-island@v1
+      - uses: waji200/readme-island@main
 `
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { timezone: { type: 'string' }, repo: { type: 'string' }, help: { type: 'boolean', short: 'h' } } })

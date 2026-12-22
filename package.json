@@ -8,7 +8,7 @@
   "files": ["src", "action.yml", "README.md", "LICENSE"],
   "engines": { "node": ">=20.11" },
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test test/*.test.js",
     "typecheck": "tsc -p tsconfig.json"
   },
   "keywords": ["github-profile", "profile-readme", "github-action", "isometric", "svg", "3d"],
