@@ -88,7 +88,7 @@ export function render({ plots, sky = 'day', title = 'An island built by visitor
     `<linearGradient id="beam2" x1="1" x2="0"><stop stop-color="#ffe9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient></defs>` +
     heavens(sky) + cloud(-300, 330, 1.1, light, 0) + cloud(262, 372, 0.9, light, -9) +
     `<g class="i" stroke-width=".7">${rock(light)}${ground.join('')}${waterfall(light)}${above.join('')}${signs.join('')}</g>` +
-    cloud(-186, 392, 1.25, light, -16) + cloud(160, 60, 0.6, light, -4) + '</svg>'
+    cloud(-184, 398, 1.32, light, -16) + cloud(160, 60, 0.6, light, -4) + '</svg>'
   )
 }
 
