@@ -49,7 +49,7 @@ Everything is in `island/island.json`:
 
 ## How it works
 
-GitHub removes scripts from READMEs, so the island is one SVG file. A 3D engine of about 170 lines ([`src/mesh.js`](src/mesh.js)) projects each building, shades it for the time of day and writes plain shapes. The movement is CSS inside the picture, and it stops for people who ask their system for less motion.
+GitHub removes scripts from READMEs, so the island is one SVG file. A 3D engine of about 120 lines ([`src/mesh.js`](src/mesh.js)) projects each building, shades it for the time of day and writes plain shapes. The movement is CSS inside the picture, and it stops for people who ask their system for less motion.
 
 A visitor's click opens an issue form. The Action reads the answers, commits the new picture, replies and closes the issue.
 
