@@ -1,15 +1,16 @@
 // The state of an island and the rules for building on it.
 import { BUILDINGS } from './buildings.js'
-import { COLOURS, PLOTS, position } from './render.js'
+import { AREAS, COLOURS, PLOTS } from './world.js'
+import { EVENTS } from './render.js'
 
 /**
  * @typedef {{ plot: string, building: string, colour: string, name: string, url?: string }} Landmark
  * @typedef {{ plot: string, building: string, colour: string, name: string, since: string }} Neighbour
- * @typedef {{ timezone: string, landmarks: Landmark[], neighbours: Neighbour[], total: number }} Island
- * @typedef {{ building: string, colour: string, area: string }} Wish
+ * @typedef {{ timezone: string, landmarks: Landmark[], neighbours: Neighbour[], total: number, event?: Happening | null }} Island
+ * @typedef {{ kind: string, by: string, until: string }} Happening something that goes on for a few hours
+ * @typedef {{ building: string, colour: string, area: string, plot?: string | null }} Wish
  */
 
-export const AREAS = /** @type {const} */ ({ any: 'Anywhere', water: 'By the water', edge: 'On the edge, for the view', middle: 'In the middle', together: 'Next to someone' })
 
 /** @param {any} data @returns {Island} */
 export function readIsland(data) {
@@ -20,6 +21,7 @@ export function readIsland(data) {
     landmarks: (data?.landmarks ?? []).filter(known),
     neighbours,
     total: Math.max(data?.total ?? 0, neighbours.length),
+    event: data?.event?.kind in EVENTS && !Number.isNaN(Date.parse(data.event.until)) ? { kind: data.event.kind, by: String(data.event.by), until: data.event.until } : null,
   }
 }
 
@@ -49,14 +51,14 @@ export function build(island, name, wish, { seed, now }) {
   const plots = free()
   if (plots.length === 0) throw new Error('Landmarks take up the whole island. Remove one in island.json.')
   const others = new Set([...island.landmarks, ...neighbours].map((p) => p.plot))
-  const wanted = plots.filter((p) => inArea(p, wish.area, others))
+  const wanted = wish.plot ? plots.filter((p) => p === wish.plot) : plots.filter((p) => AREAS[wish.area].fits(p, others))
   const choice = wanted.length ? wanted : plots
   const plot = choice[scramble(seed) % choice.length]
 
   neighbours.push({ plot, building: wish.building, colour: wish.colour, name, since: now.toISOString().slice(0, 10) })
   return {
     island: { ...island, neighbours, total: island.total + (before ? 0 : 1) },
-    plot, moved: Boolean(before), left: left?.name ?? null, areaFull: wanted.length === 0 && wish.area !== 'any',
+    plot, moved: Boolean(before), left: left?.name ?? null, areaFull: wanted.length === 0 && (wish.area !== 'any' || Boolean(wish.plot)),
   }
 }
 
@@ -66,26 +68,11 @@ export function remove(island, name) {
   return { island: { ...island, neighbours }, found: neighbours.length < island.neighbours.length }
 }
 
-/** @param {string} plot @param {string} area @param {Set<string>} taken */
-function inArea(plot, area, taken) {
-  const around = beside(plot)
-  if (area === 'water') return around.some((p) => WATERSIDE.has(p))
-  if (area === 'edge') return around.some((p) => !PLOTS.includes(p) && !WATERSIDE.has(p))
-  if (area === 'middle') {
-    const { x, y } = position(plot)
-    return Math.hypot(x - 4, y - 4) < 2.4
-  }
-  if (area === 'together') return around.some((p) => taken.has(p))
-  return true
-}
-const WATERSIDE = new Set(['D4', 'E4', 'E5', 'E6', 'E7', 'E8'])
-
-/** @param {string} plot */
-function beside(plot) {
-  const col = plot.charCodeAt(0)
-  const row = Number(plot.slice(1))
-  return [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([c, r]) => `${String.fromCharCode(col + c)}${row + r}`)
-}
+const HOURS = 6
+/** Fireworks, rain and so on. They end by themselves. @param {Island} island @param {string} kind @param {string} by @param {Date} now */
+export const celebrate = (island, kind, by, now) => ({ ...island, event: { kind, by, until: new Date(now.getTime() + HOURS * 3600e3).toISOString() } })
+/** @param {Island} island @param {Date} now */
+export const calmDown = (island, now) => (island.event && Date.parse(island.event.until) <= now.getTime() ? { ...island, event: null } : island)
 
 /** Spreads consecutive issue numbers over the island. @param {number} n */
 const scramble = (n) => Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0

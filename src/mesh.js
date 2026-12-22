@@ -4,25 +4,25 @@
 /** @typedef {[number, number, number]} Vec @typedef {{ points: Vec[], normal: Vec }} Face */
 
 export const SCALE = 46
-const COS = Math.cos(Math.PI / 6)
-const SIN = 0.5
-const UP = 0.98
+export const COS = Math.cos(Math.PI / 6)
+export const SIN = 0.5
+export const UP = 0.98
 /** Points from the scene to the camera. */
-const VIEW = unit([1, 1, 0.82])
+export const VIEW = unit([1, 1, 0.82])
 
 /** @param {Vec} p @returns {[number, number]} */
 export const project = ([x, y, z]) => [(x - y) * COS * SCALE, ((x + y) * SIN - z * UP) * SCALE]
 
 /** @param {Vec} v @returns {Vec} */
-function unit(v) {
+export function unit(v) {
   const n = Math.hypot(...v)
   return [v[0] / n, v[1] / n, v[2] / n]
 }
 /** @param {Vec} a @param {Vec} b */
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 /** @param {Vec[]} points @param {Vec} centre @returns {Face} */
-function face(points, centre) {
+export function face(points, centre) {
   const [a, b, c] = points
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
   const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
@@ -92,24 +92,54 @@ export function ball(cx, cy, cz, r, squash = 1, turn = 0) {
   return triangles.map((ids) => face(ids.map((i) => v[i]), [cx, cy, cz]))
 }
 
-/** @typedef {{ sun: Vec, light: string, shade: string, power: number }} Light */
-
-/** Draws the faces the camera can see. @param {Face[]} faces @param {string} colour @param {Light} light */
-export function draw(faces, colour, light) {
-  const sun = unit(light.sun)
-  /** @type {Map<string, string>} */
-  const byColour = new Map()
-  for (const { points, normal } of faces) {
-    if (dot(normal, VIEW) <= 0.001) continue
-    const amount = Math.max(0, dot(normal, sun))
-    const fill = tint(colour, light, amount)
-    byColour.set(fill, (byColour.get(fill) ?? '') + path(points))
-  }
-  return [...byColour].map(([fill, d]) => `<path fill="${fill}" stroke="${fill}" d="${d}"/>`).join('')
+/** One flat piece whose normal points the way you say. @param {Vec[]} points @param {Vec} [toward] @returns {Face} */
+export function panel(points, toward = [0, 0, 1]) {
+  const f = face(points, points[0])
+  return dot(f.normal, toward) < 0 ? { points, normal: [-f.normal[0], -f.normal[1], -f.normal[2]] } : f
 }
 
-/** @param {Vec[]} points */
-export const path = (points) => `M${points.map((p) => project(p).map(round).join(' ')).join('L')}Z`
+/** A box turned around its middle. @param {number} cx @param {number} cy @param {number} z @param {number} w @param {number} d @param {number} h @param {number} turn in radians */
+export function turned(cx, cy, z, w, d, h, turn) {
+  const [s, c] = [Math.sin(turn), Math.cos(turn)]
+  /** @param {number} at @returns {Vec[]} */
+  const outline = (at) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c, at])
+  return loft(outline(z), outline(z + h))
+}
+
+/** A rounder ball: every triangle of ball() split in four. @param {number} cx @param {number} cy @param {number} cz @param {number} r @param {number} [squash] @param {number} [turn] @param {number} [bumps] @returns {Face[]} */
+export function blob(cx, cy, cz, r, squash = 1, turn = 0, bumps = 0) {
+  /** @param {Vec} p @returns {Vec} */
+  const out = (p) => {
+    const v = unit([p[0] - cx, p[1] - cy, (p[2] - cz) / squash])
+    const k = r * (1 + bumps * Math.sin(v[0] * 7 + turn) * Math.cos(v[1] * 6 + v[2] * 5))
+    return [cx + v[0] * k, cy + v[1] * k, cz + v[2] * k * squash]
+  }
+  /** @param {Vec} a @param {Vec} b @returns {Vec} */
+  const mid = (a, b) => out([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2])
+  return ball(cx, cy, cz, r, squash, turn).flatMap(({ points: [a, b, c] }) => {
+    const [ab, bc, ca] = [mid(a, b), mid(b, c), mid(c, a)]
+    const [A, B, C] = [out(a), out(b), out(c)]
+    return [[A, ab, ca], [ab, B, bc], [ca, bc, C], [ab, bc, ca]].map((t) => face(t, [cx, cy, cz]))
+  })
+}
+
+/** The outline around some points on a plane. @param {[number, number][]} points @returns {[number, number][]} */
+export function hull(points) {
+  const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const half = (/** @type {[number, number][]} */ list) => {
+    /** @type {[number, number][]} */
+    const h = []
+    for (const q of list) {
+      while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (q[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (q[0] - h[h.length - 2][0]) <= 0) h.pop()
+      h.push(q)
+    }
+    return h.slice(0, -1)
+  }
+  return [...half(p), ...half(p.reverse())]
+}
+
+/** @typedef {{ sun: Vec, light: string, shade: string, power: number, night: boolean }} Light */
+
 /** @param {number} n */
 export const round = (n) => Math.round(n * 10) / 10
 
@@ -117,7 +147,16 @@ export const round = (n) => Math.round(n * 10) / 10
 export function tint(colour, light, amount) {
   const [base, lit, dark] = [colour, light.light, light.shade].map(channels)
   const k = Math.min(1, amount * light.power)
-  return `#${base.map((c, i) => Math.round(Math.min(255, (c * (dark[i] + (lit[i] - dark[i]) * k)) / 255)).toString(16).padStart(2, '0')).join('')}`
+  return hex(base.map((c, i) => (c * (dark[i] + (lit[i] - dark[i]) * k)) / 255))
 }
-/** @param {string} hex */
-const channels = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+/** @param {string} a @param {string} b @param {number} t */
+export const mix = (a, b, t) => hex(channels(a).map((c, i) => c + (channels(b)[i] - c) * t))
+/** @param {number[]} rgb */
+const hex = (rgb) => `#${rgb.map((c) => Math.round(Math.max(0, Math.min(255, c))).toString(16).padStart(2, '0')).join('')}`
+/** @param {string} text */
+const channels = (text) => [1, 3, 5].map((i) => Number.parseInt(text.slice(i, i + 2), 16))
+/** The same number for the same input, every time. @param {number} a @param {number} [b] */
+export function noise(a, b = 0) {
+  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+  return n - Math.floor(n)
+}

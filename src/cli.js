@@ -49,7 +49,7 @@ function init() {
     process.exit(2)
   }
   const timezone = values.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
-  const existing = fs.existsSync(FILES.state) ? JSON.parse(fs.readFileSync(FILES.state, 'utf8')) : { landmarks: [{ plot: 'C6', building: 'lighthouse', colour: 'coral', name: 'the lighthouse' }] }
+  const existing = fs.existsSync(FILES.state) ? JSON.parse(fs.readFileSync(FILES.state, 'utf8')) : { landmarks: [{ plot: 'K7', building: 'lighthouse', colour: 'coral', name: 'the lighthouse' }] }
   const island = readIsland({ ...existing, timezone: values.timezone ?? existing.timezone ?? timezone })
   const readme = fs.existsSync(FILES.readme) ? fs.readFileSync(FILES.readme, 'utf8') : ''
   const files = {

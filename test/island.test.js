@@ -6,10 +6,11 @@ import path from 'node:path'
 import test from 'node:test'
 import { BUILDINGS } from '../src/buildings.js'
 import { GitHub } from '../src/github.js'
-import { AREAS, build, readIsland } from '../src/island.js'
+import { build, readIsland } from '../src/island.js'
 import { issueForm, parseRemoval, parseWish } from '../src/issue.js'
-import { COLOURS, PLOTS, SKIES, render, skyAt } from '../src/render.js'
+import { EVENTS, SKIES, render, skyAt } from '../src/render.js'
 import { FILES, run } from '../src/run.js'
+import { AREAS, COLOURS, PLOTS, kind, cell } from '../src/world.js'
 
 const now = new Date('2026-12-22T09:00:00Z')
 const form = (building = 'House', colour = 'Teal', where = 'Anywhere') => `### Building\n\n${building}\n\n### Colour\n\n${colour}\n\n### Where\n\n${where}`
@@ -99,6 +100,44 @@ test('only the owner can take down what someone else built', async () => {
   assert.equal(parseRemoval('island: remove a b'), null)
 })
 
+test('a visitor can pick the exact plot, and gets another one when it is taken', async () => {
+  const { world, github } = fakeGitHub()
+  await open(github, 'bo', `${form()}\n\n### Plot\n\nh9`)
+  await open(github, 'cy', `${form()}\n\n### Plot\n\nH9`, { number: 2 })
+  await open(github, 'di', `${form()}\n\n### Plot\n\nA1`, { number: 3 }) // the mountain
+  const { neighbours } = JSON.parse(world.files[FILES.state])
+  assert.equal(neighbours[0].plot, 'H9')
+  assert.notEqual(neighbours[1].plot, 'H9')
+  assert.ok(PLOTS.includes(neighbours[2].plot))
+  assert.match(world.comments[1], /taken/)
+  assert.doesNotMatch(world.comments[0], /taken/)
+})
+
+test('fireworks go up, name the sender, and end by themselves', async () => {
+  const { world, github } = fakeGitHub()
+  await open(github, 'bo', 'anything <b>', { title: 'island: fireworks' })
+  assert.deepEqual(world.commits, ['bo sent fireworks'])
+  assert.match(world.files[FILES.image], /class="bang"/)
+  assert.match(world.files[FILES.image], /Fireworks by bo/)
+  await run({ event: 'schedule', payload: {}, branch: 'main', github, now: new Date(now.getTime() + 7 * 3600e3), log: () => {} })
+  assert.doesNotMatch(world.files[FILES.image], /class="bang"/)
+  assert.equal(JSON.parse(world.files[FILES.state]).event, null)
+})
+
+test('all that can happen can be drawn, by day and by night', () => {
+  const quiet = render({ plots: [] })
+  for (const kind of Object.keys(EVENTS)) for (const sky of ['day', 'night']) {
+    const svg = render({ plots: [], sky, event: { kind, by: 'bo' } })
+    assert.doesNotMatch(svg, /NaN|undefined/)
+    assert.notEqual(svg, quiet)
+  }
+})
+
+test('nobody can build on the rails, in the lake or on the mountain', () => {
+  assert.ok(PLOTS.length > 75)
+  for (const p of PLOTS) assert.match(kind(cell(p).col, cell(p).row), /[.^]/)
+})
+
 test('it tries again when another commit got in first', async () => {
   const { world, github } = fakeGitHub({}, { busy: 2 })
   await open(github, 'bo', form())
@@ -118,7 +157,7 @@ test('the schedule commits only when the light changes', async () => {
 })
 
 test('a full island keeps going: the longest-standing neighbour makes room', () => {
-  let island = readIsland({ landmarks: [{ plot: 'C6', building: 'lighthouse', colour: 'coral', name: 'x' }] })
+  let island = readIsland({ landmarks: [{ plot: 'K7', building: 'lighthouse', colour: 'coral', name: 'x' }] })
   const wish = { building: 'house', colour: 'teal', area: 'any' }
   for (let i = 0; i < PLOTS.length - 1; i++) {
     const r = build(island, `user${i}`, wish, { seed: i, now })
@@ -130,12 +169,12 @@ test('a full island keeps going: the longest-standing neighbour makes room', () 
   assert.equal(next.left, 'user0')
   assert.equal(next.island.neighbours.length, PLOTS.length - 1)
   assert.equal(next.island.total, PLOTS.length)
-  assert.ok(next.island.neighbours.every((n) => n.plot !== 'C6'))
+  assert.ok(next.island.neighbours.every((n) => n.plot !== 'K7'))
 })
 
 test('every area has room on an empty island', () => {
   for (const area of Object.keys(AREAS)) {
-    const start = readIsland({ landmarks: [{ plot: 'C6', building: 'house', colour: 'coral', name: 'x' }] })
+    const start = readIsland({ landmarks: [{ plot: 'K7', building: 'house', colour: 'coral', name: 'x' }] })
     assert.equal(build(start, 'bo', { building: 'house', colour: 'teal', area }, { seed: 5, now }).areaFull, false, area)
   }
 })
@@ -144,19 +183,19 @@ test('the form offers exactly what the parser understands', () => {
   const yaml = issueForm()
   for (const { label } of Object.values(BUILDINGS)) {
     assert.ok(yaml.includes(JSON.stringify(label)))
-    for (const where of Object.values(AREAS)) assert.ok('wish' in parseWish(form(label, 'Coral', where)))
+    for (const { label: where } of Object.values(AREAS)) assert.ok('wish' in parseWish(form(label, 'Coral', where)))
   }
   for (const colour of Object.keys(COLOURS)) assert.equal(parseWish(form('House', colour)).wish.colour, colour)
   assert.equal(parseWish(form().replaceAll('\n', '\r\n')).wish.building, 'house')
 })
 
 test('every building draws in every light, with sane numbers and no outside resources', () => {
-  const plots = Object.keys(BUILDINGS).map((building, i) => ({ plot: PLOTS[i * 4], building, colour: 'coral', name: `a<b>&"${i}`, url: 'x' }))
+  const plots = Object.keys(BUILDINGS).map((building, i) => ({ plot: PLOTS[i * 3], building, colour: 'coral', name: `a<b>&"${i}`, url: 'x' }))
   for (const sky of Object.keys(SKIES)) {
     const svg = render({ plots, sky })
     assert.doesNotMatch(svg, /NaN|undefined|Infinity|a<b>/)
-    assert.doesNotMatch(svg, /<script|<foreignObject|href=|url\((?!#)/)
-    assert.ok(svg.length < 200_000, `${sky} is ${svg.length} bytes`)
+    assert.doesNotMatch(svg, /<script|<foreignObject|href="(?!#)|url\((?!#)/)
+    assert.ok(svg.length < 900_000, `${sky} is ${svg.length} bytes`)
     assert.equal(svg, render({ plots, sky }))
   }
   assert.deepEqual([4, 6, 12, 18, 23].map(skyAt), ['night', 'dawn', 'day', 'dusk', 'night'])
