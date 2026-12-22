@@ -76,7 +76,8 @@ export class SvgBrush {
     this.palette = new Map()
     /** @type {Map<string, string>} */
     this.stamps = new Map()
-    this.origin = /** @type {Vec} */ ([0, 0, 0])
+    /** @type {Vec} */
+    this.origin = [0, 0, 0]
     this.size = 1
     this.ground = 0
     this.casting = true
@@ -223,7 +224,7 @@ export class SvgBrush {
   flame(at, size = 1) {
     const [x, y] = this.screen(at)
     const k = size * this.size
-    this.out.push(`<g class="f" style="transform-origin:${x}px ${y}px"><path fill="#ff8f3c" d="M${round(x - 3.6 * k)} ${y}q${-k} ${-5 * k} ${round(3.6 * k)} ${round(-11 * k)}q${round(4.6 * k)} ${-6 * k + 11 * k > 0 ? round(6 * k) : 0} ${round(3.6 * k)} ${round(11 * k)}z"/><circle cx="${x}" cy="${round(y - 2.4 * k)}" r="${round(1.8 * k)}" fill="#ffe28a"/></g>`)
+    this.out.push(`<g class="f" style="transform-origin:${x}px ${y}px"><path fill="#ff8f3c" d="M${round(x - 3.6 * k)} ${y}q${-k} ${-5 * k} ${round(3.6 * k)} ${round(-11 * k)}q${round(4.6 * k)} ${-6 * k + 11 * k > 0 ? round(6 * k) : 0} ${round(3.6 * k)} ${round(11 * k)}z"/><circle cx="${x}" cy="${round(y - 2.4 * k)}" r="${round(Math.abs(1.8 * k))}" fill="#ffe28a"/></g>`)
   }
   /** @type {Brush['beam']} */
   beam(at) {
@@ -265,7 +266,7 @@ export class SvgBrush {
     let id = this.stamps.get(name)
     if (!id) {
       this.stamps.set(name, (id = `u${this.stamps.size.toString(36)}`))
-      const [origin, ground, casting] = [this.origin, this.ground, this.casting]
+      const { origin, ground, casting } = this
       this.origin = [0, 0, 0]
       this.casting = false
       this.defs.push(`<g id="${id}">${this.capture(paint)}</g>`)

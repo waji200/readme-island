@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>An island in the sky</title>
+  <meta name="description" content="A floating island that the visitors of a GitHub profile build together. Turn it around, meet the neighbours and build something.">
+  <meta property="og:title" content="An island in the sky">
+  <meta property="og:description" content="Turn it around, meet the neighbours and build something.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2386c667' d='M16 4l13 8-13 8-13-8z'/><path fill='%238d6a83' d='M3 12l13 8v10zM29 12l-13 8v10z'/></svg>">
+  <link rel="stylesheet" href="web/style.css">
+  <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.188.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.188.0/examples/jsm/" } }</script>
+</head>
+<body data-sky="day">
+  <canvas id="view" tabindex="0" aria-label="The island. Drag to turn it."></canvas>
+  <header>
+    <h1 id="title">An island in the sky</h1>
+    <p id="about" aria-live="polite">Loading the neighbours</p>
+  </header>
+  <div id="tip" hidden></div>
+  <nav aria-label="Time of day" id="times"></nav>
+  <div id="actions">
+    <button id="start" class="main">Build something</button>
+    <details id="send"><summary>Send</summary><div id="events"></div></details>
+  </div>
+  <aside id="visit" hidden aria-live="polite"></aside>
+  <form id="builder" hidden>
+    <div class="top"><h2>What goes here?</h2><button type="button" id="close" aria-label="Close">×</button></div>
+    <div id="buildings" role="radiogroup" aria-label="Building"></div>
+    <div id="colours" role="radiogroup" aria-label="Colour"></div>
+    <button class="main">Put it up on GitHub</button>
+    <p id="how">It opens a filled-in issue. Press the green button there, and your building is up in about a minute, with your name on it.</p>
+  </form>
+  <script type="module" src="web/main.js"></script>
+</body>
+</html>

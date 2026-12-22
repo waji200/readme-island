@@ -1,0 +1,61 @@
+:root { font: 500 16px/1.45 ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif; color-scheme: light; --ink: #26304d; --paper: #fffdf8; --line: #26304d1f; --accent: #e2553f }
+* { box-sizing: border-box }
+body { margin: 0; height: 100dvh; overflow: hidden; color: var(--ink); background: linear-gradient(#7cc4f4, #d9f1ff 75%) }
+body[data-sky="dawn"] { background: linear-gradient(#a9a3dc, #ffd9c4 80%) }
+body[data-sky="dusk"] { background: linear-gradient(#6f5aa0, #e58fa0 60%, #ffc08a) }
+body[data-sky="night"] { background: linear-gradient(#0c1030, #2a3478); --ink: #eef0ff; --paper: #1d2450; --line: #ffffff26; --accent: #ffcf5c; color-scheme: dark }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: 0; touch-action: none; cursor: grab }
+canvas:active { cursor: grabbing }
+body.building header, body.building #actions, body:has(#visit:not([hidden])) header { display: none }
+canvas.over { cursor: pointer }
+canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--accent) }
+[hidden] { display: none !important }
+header { position: fixed; left: 28px; top: 22px; max-width: min(420px, calc(100vw - 56px)); pointer-events: none }
+body[data-sky="dusk"] header { color: #fff }
+h1 { font-size: clamp(24px, 3.4vw, 38px); line-height: 1.1; margin: 0; letter-spacing: -.02em; text-wrap: balance }
+header p { margin: 8px 0 0 }
+header a { pointer-events: auto }
+a { color: inherit }
+button, summary { font: inherit; font-weight: 650; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; min-height: 44px; cursor: pointer }
+button:hover, summary:hover { border-color: var(--ink) }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.main { background: var(--accent); color: #fff; border-color: transparent }
+body[data-sky="night"] .main { color: #1d2450 }
+#times { position: fixed; right: 24px; top: 22px; display: flex; padding: 4px; background: var(--paper); border-radius: 14px }
+#times button { border: 0; background: none; padding: 6px 12px; min-height: 40px; border-radius: 10px }
+#times button[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+#actions { position: fixed; left: 28px; bottom: 26px; display: flex; gap: 10px; align-items: end }
+details { position: relative }
+summary { list-style: none }
+summary::-webkit-details-marker { display: none }
+#events { position: absolute; bottom: 52px; left: 0; display: grid; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 6px; min-width: 170px }
+#events a { padding: 9px 12px; border-radius: 9px; text-decoration: none; font-weight: 600 }
+#events a:hover, #events a:focus-visible { background: var(--line) }
+#tip { position: fixed; left: 0; top: 0; pointer-events: none; background: var(--ink); color: var(--paper); font-weight: 650; font-size: 14px; border-radius: 8px; padding: 5px 10px; white-space: nowrap }
+#visit, #builder { position: fixed; right: 24px; bottom: 26px; width: min(360px, calc(100vw - 48px)); background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px }
+#visit h2, #builder h2 { margin: 0; font-size: 20px; line-height: 1.2 }
+#visit p { margin: 6px 0 12px }
+#visit .main { display: inline-block; text-decoration: none; font-weight: 650; border-radius: 12px; padding: 10px 16px }
+#builder { max-height: calc(100dvh - 120px); display: flex; flex-direction: column; gap: 14px }
+.top { display: flex; justify-content: space-between; align-items: center }
+#close { border: 0; background: none; padding: 0; width: 44px; font-size: 24px; margin: -8px -10px -8px 0 }
+#buildings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: auto; min-height: 120px; scrollbar-width: thin }
+#buildings label { position: relative; border-radius: 12px; text-align: center; font-size: 11.5px; line-height: 1.15; padding: 2px 2px 7px; cursor: pointer; border: 2px solid transparent }
+#buildings label:hover { background: var(--line) }
+#buildings label:has(:checked) { border-color: var(--accent) }
+#buildings svg { display: block; width: 100%; aspect-ratio: 1; pointer-events: none }
+input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px }
+label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 1px }
+#colours { display: flex; gap: 8px }
+#colours label { width: 36px; height: 36px; border-radius: 50%; background: var(--c); cursor: pointer; border: 3px solid var(--paper); box-shadow: 0 0 0 1px var(--line) }
+#colours label:has(:checked) { box-shadow: 0 0 0 3px var(--ink) }
+#how { font-size: 13px; margin: 0; opacity: .85 }
+@media (max-width: 720px) {
+  header { left: 18px; top: 74px }
+  #times { left: 14px; right: 14px; top: 12px; justify-content: space-between }
+  #times button { flex: 1; padding: 6px 4px }
+  #actions { left: 18px; bottom: 18px }
+  #visit, #builder { left: 10px; right: 10px; bottom: 10px; width: auto }
+  #builder { max-height: 58dvh }
+  body:has(#visit:not([hidden])) #actions, body:has(#visit:not([hidden])) header { display: none }
+}

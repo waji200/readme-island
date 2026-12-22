@@ -1,13 +1,15 @@
 # readme-island
 
-**A small 3D island for your GitHub profile. Your visitors build it.**
+**A 3D island for your GitHub profile. Your visitors build it.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/night.svg">
-  <img src="assets/day.svg" width="800" alt="A floating island with a windmill, houses, a lighthouse, cafés, a pond and a waterfall. In dark mode it is night and the windows are lit.">
+  <img src="assets/day.svg" width="100%" alt="A floating island with a mountain, a railway, a lake that ends in a waterfall, and 24 buildings. In dark mode it is night and the windows are lit.">
 </picture>
 
-Someone opens your profile, clicks the island, picks a lighthouse or a café and a colour, and a minute later it stands there with everyone else's. The mill turns, smoke rises, and when it's evening where you live, the lights go on.
+Someone opens your profile, picks a lighthouse or a chai stall and a colour, and a minute later it stands there with everyone else's. The train comes out of the mountain, the big wheel turns, a whale swims by, and when it's evening where you live, the lights go on.
+
+Click the island and it opens in 3D, where you can turn it, visit the houses and [try a building on any free spot](https://waji200.github.io/readme-island/?waji200) before you ask for it.
 
 **See it live and build something: [github.com/waji200](https://github.com/waji200)**
 
@@ -24,9 +26,11 @@ That adds a workflow, a form for visitors, and the island itself between two mar
 
 ## What visitors can build
 
-<img src="assets/buildings.svg" width="800" alt="House, clock tower, lighthouse, windmill, café, observatory, garden, little forest and camp">
+<img src="assets/buildings.svg" width="800" alt="Twenty-four buildings, from a house and a lighthouse to a castle, a rocket and a big wheel">
 
-Each comes in six colours, and visitors say where they'd like to be: by the water, on the edge, in the middle, or next to someone. Everyone has one building. Building again swaps it.
+Twenty-four buildings in six colours, on 81 spots. Visitors say where they'd like to be: by the water, by the railway, up the hill or next to someone. In 3D they point at the exact spot. Everyone has one building, and building again swaps it.
+
+They can also send fireworks, a rainbow, rain, snow or balloons, which stay for six hours.
 
 ## Make it yours
 
@@ -36,30 +40,30 @@ Everything is in `island/island.json`:
 {
   "timezone": "Europe/Lisbon",
   "landmarks": [
-    { "plot": "C6", "building": "lighthouse", "colour": "coral", "name": "my-best-project", "url": "https://github.com/you/my-best-project" },
-    { "plot": "B2", "building": "windmill", "colour": "marigold", "name": "The mill" }
+    { "plot": "K7", "building": "lighthouse", "colour": "coral", "name": "my-best-project", "url": "https://github.com/you/my-best-project" },
+    { "plot": "I2", "building": "windmill", "colour": "marigold", "name": "The mill" }
   ],
   "neighbours": []
 }
 ```
 
-- **Landmarks** are yours and stay put. One with a `url` gets a name sign, which is a nice way to show your projects.
-- **Plots** run from A to H and 1 to 8. See how it looks at every time of day with `npx github:waji200/readme-island preview`.
+- **Landmarks** are yours and stay put. One with a `url` gets a name sign, and in 3D a button that opens it, which is a nice way to show your projects.
+- **Plots** run from A to L and 1 to 12, and some are lake, rail or mountain. See how it looks at every time of day with `npx github:waji200/readme-island preview`.
 - **To take a building down**, open an issue titled `island: remove their-name`. Only you can do that for others.
 
 ## How it works
 
-GitHub removes scripts from READMEs, so the island is one SVG file. A 3D engine of about 120 lines ([`src/mesh.js`](src/mesh.js)) projects each building, shades it for the time of day and writes plain shapes. The movement is CSS inside the picture, and it stops for people who ask their system for less motion.
+GitHub removes scripts from READMEs, so the island there is one SVG file. Each building is a short function that hands panels to a brush, and there are two brushes. [One](src/brush.js) projects them, shades them for the time of day and writes plain shapes, with CSS for the movement. [The other](web/brush.js) puts the same panels on the graphics card with three.js. That way the picture and the 3D page can't drift apart. Both stand still for people who ask their system for less motion.
 
 A visitor's click opens an issue form. The Action reads the answers, commits the new picture, replies and closes the issue.
 
-**Strangers write those issues, so nothing they type reaches your page.** Only answers from the form's own lists count, and the only other thing shown is their GitHub username. The Action has no dependencies.
+**Strangers write those issues, so nothing they type reaches your page.** Only answers from the form's own lists and the names of real spots count, and the only other thing shown is their GitHub username. The Action has no dependencies.
 
 When the island is full, whoever has been there longest makes room. If you get a lot of visitors, you may want to mute issue emails for that repository.
 
 ## Contributing
 
-New buildings are welcome. One is a short function in [`src/buildings.js`](src/buildings.js) made of boxes, cones, roofs and balls. `node scripts/assets.js` redraws the pictures above so you can see it.
+New buildings are welcome. One is a short function in [`src/buildings.js`](src/buildings.js) made of boxes, cones, roofs and balls. `node scripts/assets.js` redraws the pictures above, and `npx serve` shows it in 3D.
 
 ```bash
 npm install
