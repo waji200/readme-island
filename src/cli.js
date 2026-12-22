@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 import { issueForm } from './issue.js'
 import { allPlots, readIsland } from './island.js'
 import { updateReadme } from './readme.js'
-import { SKIES, render } from './render.js'
+import { SKIES, render, skyAt } from './render.js'
 import { FILES } from './run.js'
 
 const HELP = `
@@ -52,11 +52,12 @@ function init() {
   const existing = fs.existsSync(FILES.state) ? JSON.parse(fs.readFileSync(FILES.state, 'utf8')) : { landmarks: [{ plot: 'K7', building: 'lighthouse', colour: 'coral', name: 'the lighthouse' }] }
   const island = readIsland({ ...existing, timezone: values.timezone ?? existing.timezone ?? timezone })
   const readme = fs.existsSync(FILES.readme) ? fs.readFileSync(FILES.readme, 'utf8') : ''
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: island.timezone }).format(new Date()))
   const files = {
     '.github/workflows/island.yml': WORKFLOW,
     '.github/ISSUE_TEMPLATE/island.yml': issueForm(),
     [FILES.state]: JSON.stringify(island, null, 2) + '\n',
-    [FILES.image]: render({ plots: allPlots(island) }),
+    [FILES.image]: render({ plots: allPlots(island), sky: skyAt(hour) }),
     [FILES.readme]: updateReadme(readme, island, { repo, image: FILES.image }),
   }
   for (const [file, text] of Object.entries(files)) {
